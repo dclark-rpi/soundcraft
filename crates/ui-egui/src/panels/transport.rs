@@ -36,6 +36,7 @@ pub(super) fn transport_window(app: &mut SoundApp, ctx: &egui::Context) {
                     ("rewind", "transport.rewind", "Rewind"),
                     ("stop", "transport.stop", "Stop (Space)"),
                     ("play", "transport.play", "Play (Space)"),
+                    ("pause", "transport.pause", "Pause"),
                     ("ffwd", "transport.fast_forward", "Fast Forward"),
                     ("end", "transport.go_to_end", "Go to End (End)"),
                     ("record", "transport.record", "Record (F12 or Cmd+Space)"),
@@ -50,6 +51,8 @@ pub(super) fn transport_window(app: &mut SoundApp, ctx: &egui::Context) {
                         // macOS gives Cmd+Space to Spotlight unless the user frees it, so name F12 first.
                         let name = tip_with(name, cmd, Some("F12"), mac);
                         crate::widgets::icon_button(ui, size, icon, app.engine.transport.recording, &name)
+                    } else if cmd == "transport.pause" {
+                        crate::widgets::icon_button(ui, size, icon, app.engine.is_paused(), &tip(name, cmd, mac))
                     } else {
                         crate::widgets::icon_action(ui, size, icon, &tip(name, cmd, mac))
                     };

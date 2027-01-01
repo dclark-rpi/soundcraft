@@ -1067,7 +1067,7 @@ fn add_marker(e: &mut Engine, p: &Value) -> Result<Value> {
         (None, Some(p), None) | (None, None, Some(p)) => (p, p),
         _ if kind == MarkerKind::Selection => (sel.start, sel.end),
         _ => {
-            let point = if e.transport.playing { e.transport.position } else { crate::playback_range(e.session()).start };
+            let point = e.transport_position();
             (point, point)
         }
     };
@@ -1277,7 +1277,7 @@ fn after_requests(e: &Engine) -> (bool, i64, bool) {
     let (mut playing, mut moving) = (e.transport.playing, e.transport.playing);
     // By one of the requests: a jump after it is still to come, also when Stop leaves the insertion point elsewhere.
     let mut stopped = false;
-    let mut at = if playing { e.transport.position } else { insertion };
+    let mut at = if playing || e.is_paused() { e.transport.position } else { insertion };
     for r in &e.transport_requests {
         let was = (playing, at);
         match r {
