@@ -685,6 +685,21 @@ fn main() -> eframe::Result {
         clipboard_shortcuts: false,
         ..Default::default()
     };
+    // Request limits compatible with the active adapter so GPUs missing
+    // full WebGPU downlevel flags (e.g., Raspberry Pi V3D) can initialize.
+    if let eframe::egui_wgpu::WgpuSetup::CreateNew(create_new) = &mut options.wgpu_options.wgpu_setup {
+        create_new.device_descriptor = std::sync::Arc::new(|adapter| {
+            eframe::wgpu::DeviceDescriptor {
+                label: Some("eframe device"),
+                required_features: eframe::wgpu::Features::default(),
+                required_limits: eframe::wgpu::Limits::downlevel_defaults()
+                    .using_resolution(adapter.limits()),
+                memory_hints: Default::default(),
+                experimental_features: Default::default(),
+                trace: Default::default(),
+            }
+        });
+    } 
     if let Some(icon) = app_icon() {
         options.viewport = options.viewport.with_icon(icon);
     }
